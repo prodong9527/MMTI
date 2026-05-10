@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日运势测试</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --cream: #FDF8F3;
+            --blush: #F5E6E0;
+            --rose: #D4A5A5;
+            --dusty-pink: #E8C4C4;
+            --warm-brown: #8B7355;
+            --deep-brown: #5D4E37;
+            --light-gold: #E8D5B5;
+            --sage: #A8B5A0;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+            overscroll-behavior: none;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cover-page {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blush) 50%, var(--cream) 100%);
+        }
+
+        .cover-container {
+            text-align: center;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .cover-decoration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .deco-line {
+            width: 60px;
+            height: 1px;
+            background: var(--rose);
+        }
+
+        .deco-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--rose);
+            border-radius: 50%;
+        }
+
+        .cover-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: clamp(42px, 12vw, 56px);
+            color: var(--deep-brown);
+            margin-bottom: 10px;
+        }
+
+        .cover-subtitle {
+            font-size: 18px;
+            color: var(--rose);
+            margin-bottom: 40px;
+            letter-spacing: 5px;
+        }
+
+        .cover-intro {
+            margin: 30px 0;
+        }
+
+        .cover-intro p {
+            font-size: 16px;
+            color: var(--warm-brown);
+            line-height: 2;
+        }
+
+        .cover-btn {
+            margin-top: 20px;
+            padding: 18px 60px;
+            font-size: 18px;
+        }
+
+        .cover-hint {
+            font-size: 13px;
+            color: var(--warm-brown);
+            opacity: 0.6;
+            margin-top: 15px;
+        }
+
+        .cover-bg-texts,
+        .page-bg-texts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-text-static {
+            position: absolute;
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: clamp(50px, 15vw, 120px);
+            color: var(--blush);
+            opacity: 0.35;
+            white-space: nowrap;
+            font-style: italic;
+        }
+
+        .cover-bg-texts .bg-text-static:nth-child(1) { top: 8%; left: -5%; transform: rotate(-8deg); }
+        .cover-bg-texts .bg-text-static:nth-child(2) { top: 30%; right: -8%; transform: rotate(5deg); }
+        .cover-bg-texts .bg-text-static:nth-child(3) { bottom: 25%; left: -10%; transform: rotate(-3deg); }
+        .cover-bg-texts .bg-text-static:nth-child(4) { bottom: 8%; right: -5%; transform: rotate(8deg); }
+
+        .page-bg-texts .bg-text-static:nth-child(1) { top: 5%; left: 5%; transform: rotate(-5deg); font-size: clamp(40px, 12vw, 100px); }
+        .page-bg-texts .bg-text-static:nth-child(2) { top: 40%; right: -10%; transform: rotate(3deg); font-size: clamp(45px, 13vw, 110px); }
+        .page-bg-texts .bg-text-static:nth-child(3) { bottom: 15%; left: -8%; transform: rotate(-4deg); font-size: clamp(42px, 11vw, 95px); }
+        .page-bg-texts .bg-text-static:nth-child(4) { top: 20%; right: 5%; transform: rotate(6deg); font-size: clamp(38px, 10vw, 90px); }
+
+        .cover-bg-texts .bg-text-static:nth-child(1) { font-size: clamp(55px, 16vw, 130px); }
+        .cover-bg-texts .bg-text-static:nth-child(2) { font-size: clamp(50px, 14vw, 120px); }
+        .cover-bg-texts .bg-text-static:nth-child(3) { font-size: clamp(48px, 13vw, 115px); }
+        .cover-bg-texts .bg-text-static:nth-child(4) { font-size: clamp(52px, 15vw, 125px); }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .test-page {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blush) 100%);
+        }
+
+        .test-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: clamp(32px, 8vw, 48px);
+            color: var(--deep-brown);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .test-subtitle {
+            font-size: 16px;
+            color: var(--warm-brown);
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--dusty-pink);
+            border-radius: 2px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--rose);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(139, 115, 85, 0.1);
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: var(--rose);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: var(--deep-brown);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid var(--dusty-pink);
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--deep-brown);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            text-align: left;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .option:hover {
+            border-color: var(--rose);
+            background: var(--blush);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: var(--rose);
+            background: var(--rose);
+            color: white;
+        }
+
+        .textarea-container {
+            margin-top: 20px;
+        }
+
+        .textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid var(--dusty-pink);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Noto Serif SC', serif;
+            color: var(--deep-brown);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .textarea:focus {
+            border-color: var(--rose);
+        }
+
+        .textarea::placeholder {
+            color: var(--warm-brown);
+            opacity: 0.5;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin-top: 25px;
+            background: var(--rose);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-family: 'Noto Serif SC', serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--dusty-pink);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 165, 165, 0.4);
+        }
+
+        .btn:disabled {
+            background: var(--dusty-pink);
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-page {
+            background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%);
+            text-align: center;
+        }
+
+        .result-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(139, 115, 85, 0.15);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .result-emoji {
+            font-size: 60px;
+            color: var(--rose);
+            margin-bottom: 20px;
+        }
+
+        .result-main-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 32px;
+            color: var(--deep-brown);
+            margin-bottom: 25px;
+        }
+
+        .result-desc {
+            font-size: 18px;
+            color: var(--deep-brown);
+            line-height: 2;
+        }
+
+        .result-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--dusty-pink);
+            margin: 30px auto;
+        }
+
+        .result-hint {
+            font-size: 15px;
+            color: var(--warm-brown);
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .result-btn {
+            background: linear-gradient(135deg, var(--rose) 0%, var(--dusty-pink) 100%);
+            padding: 15px 40px;
+        }
+
+        .tetris-page {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+        }
+
+        .tetris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .tetris-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .tetris-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 32px;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .tetris-score {
+            font-size: 22px;
+            color: var(--light-gold);
+        }
+
+        .tetris-wrapper {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        #tetris-canvas {
+            border: 4px solid var(--light-gold);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(232, 213, 181, 0.3);
+        }
+
+        .tetris-side {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            color: white;
+        }
+
+        .tetris-next {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 140px;
+        }
+
+        .tetris-next-title {
+            font-size: 16px;
+            color: var(--light-gold);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #next-canvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .tetris-lines {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .tetris-lines-title {
+            font-size: 16px;
+            color: var(--light-gold);
+            margin-bottom: 8px;
+        }
+
+        .tetris-lines-num {
+            font-size: 36px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tetris-controls {
+            color: rgba(255,255,255,0.7);
+            font-size: 15px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .tetris-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .tetris-btn {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .tetris-btn:hover {
+            background: rgba(255,255,255,0.25);
+            border-color: var(--light-gold);
+        }
+
+        .tetris-btn:active {
+            transform: scale(0.95);
+        }
+
+        .poem-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(253, 248, 243, 0.95);
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 20px;
+            color: var(--deep-brown);
+            text-align: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.2);
+        }
+
+        .poem-display.show {
+            opacity: 1;
+        }
+
+        .poem-author {
+            font-size: 14px;
+            color: var(--warm-brown);
+            margin-top: 10px;
+        }
+
+        .mother-page {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--blush) 50%, var(--cream) 100%);
+        }
+
+        .mother-container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .mother-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .mother-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: clamp(36px, 10vw, 52px);
+            color: var(--deep-brown);
+            margin-bottom: 15px;
+        }
+
+        .mother-subtitle {
+            font-size: 18px;
+            color: var(--warm-brown);
+        }
+
+        .mother-section {
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(139, 115, 85, 0.08);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .mother-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 24px;
+            color: var(--rose);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .section-text {
+            font-size: 17px;
+            color: var(--deep-brown);
+            line-height: 2;
+            text-align: center;
+        }
+
+        .mother-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .mother-card {
+            background: linear-gradient(135deg, var(--blush) 0%, var(--cream) 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .mother-card:hover {
+            border-color: var(--rose);
+            transform: translateY(-3px);
+        }
+
+        .mother-card.selected {
+            border-color: var(--rose);
+            background: var(--rose);
+        }
+
+        .mother-card.selected .card-text {
+            color: white;
+        }
+
+        .card-text {
+            font-size: 15px;
+            color: var(--deep-brown);
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+
+        .wish-input-container {
+            margin-top: 25px;
+        }
+
+        .wish-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 20px;
+            border: 2px solid var(--dusty-pink);
+            border-radius: 15px;
+            font-size: 16px;
+            font-family: 'Noto Serif SC', serif;
+            color: var(--deep-brown);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .wish-input:focus {
+            border-color: var(--rose);
+        }
+
+        .profile-page {
+            background: linear-gradient(180deg, var(--cream) 0%, var(--blush) 100%);
+        }
+
+        .profile-container {
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(139, 115, 85, 0.15);
+            text-align: center;
+        }
+
+        .profile-header {
+            margin-bottom: 30px;
+        }
+
+        .profile-badge {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--rose) 0%, var(--dusty-pink) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 50px;
+        }
+
+        .profile-title {
+            font-family: 'ZCOOL XiaoWei', serif;
+            font-size: 28px;
+            color: var(--deep-brown);
+            margin-bottom: 5px;
+        }
+
+        .profile-subtitle {
+            font-size: 14px;
+            color: var(--warm-brown);
+        }
+
+        .profile-answers {
+            text-align: left;
+            margin: 30px 0;
+        }
+
+        .profile-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--blush);
+        }
+
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-question {
+            font-size: 13px;
+            color: var(--warm-brown);
+            margin-bottom: 8px;
+        }
+
+        .profile-answer {
+            font-size: 16px;
+            color: var(--deep-brown);
+        }
+
+        .profile-wish {
+            background: var(--blush);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .profile-wish-title {
+            font-size: 13px;
+            color: var(--warm-brown);
+            margin-bottom: 10px;
+        }
+
+        .profile-wish-text {
+            font-size: 16px;
+            color: var(--deep-brown);
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .profile-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--blush);
+        }
+
+        .profile-date {
+            font-size: 13px;
+            color: var(--warm-brown);
+        }
+
+        .profile-from {
+            font-size: 14px;
+            color: var(--rose);
+            margin-top: 10px;
+        }
+
+        .hidden-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @media (max-width: 600px) {
+            .mother-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .tetris-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tetris-side {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .bg-text {
+                font-size: clamp(40px, 12vw, 80px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page cover-page active" id="cover-page">
+        <div class="cover-bg-texts">
+            <span class="bg-text-static">母亲</span>
+            <span class="bg-text-static">安康</span>
+            <span class="bg-text-static">幸福</span>
+            <span class="bg-text-static">温暖</span>
+        </div>
+
+        <div class="cover-container">
+            <div class="cover-decoration">
+                <div class="deco-line"></div>
+                <div class="deco-dot"></div>
+                <div class="deco-line"></div>
+            </div>
+
+            <h1 class="cover-title">今日运势</h1>
+            <p class="cover-subtitle">妈咪专属版</p>
+
+            <div class="cover-intro">
+                <p>听说今天是个特别的日子</p>
+                <p>做个小测试，看看运势如何</p>
+            </div>
+
+            <div class="cover-decoration">
+                <div class="deco-line"></div>
+                <div class="deco-dot"></div>
+                <div class="deco-line"></div>
+            </div>
+
+            <button class="btn cover-btn" id="start-test-btn">开始测试</button>
+
+            <p class="cover-hint">大约需要 1 分钟</p>
+        </div>
+    </div>
+
+    <div class="page test-page" id="test-page">
+        <div class="page-bg-texts">
+            <span class="bg-text-static">今日运势</span>
+            <span class="bg-text-static">妈妈专属</span>
+            <span class="bg-text-static">好运连连</span>
+            <span class="bg-text-static">满分妈咪</span>
+        </div>
+
+        <div class="container">
+            <h1 class="test-title">今日运势测试</h1>
+            <p class="test-subtitle">测一测今天的你运势如何</p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="question-container" id="question-container">
+            </div>
+        </div>
+    </div>
+
+    <div class="page result-page" id="result-page">
+        <div class="page-bg-texts">
+            <span class="bg-text-static">满分</span>
+            <span class="bg-text-static">妈咪</span>
+            <span class="bg-text-static">女神</span>
+            <span class="bg-text-static">最美</span>
+        </div>
+
+        <div class="container result-container">
+            <div class="result-card">
+                <div class="result-emoji">★</div>
+
+                <h2 class="result-main-title">满分妈咪</h2>
+
+                <p class="result-desc">
+                    测完了<br>
+                    你是满分<br>
+                    不用怀疑
+                </p>
+
+                <div class="result-divider"></div>
+
+                <p class="result-hint">接下来是专属游戏<br>消消乐，玩到100分</p>
+
+                <button class="btn result-btn" id="to-tetris-btn">开始游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page tetris-page" id="tetris-page">
+        <div class="tetris-container">
+            <div class="tetris-header">
+                <h2 class="tetris-title">俄罗斯方块</h2>
+                <p class="tetris-score">得分: <span id="tetris-score">0</span></p>
+            </div>
+
+            <div class="tetris-wrapper">
+                <canvas id="tetris-canvas" width="300" height="600"></canvas>
+
+                <div class="tetris-side">
+                    <div class="tetris-next">
+                        <p class="tetris-next-title">下一个</p>
+                        <canvas id="next-canvas" width="100" height="100"></canvas>
+                    </div>
+
+                    <div class="tetris-lines">
+                        <p class="tetris-lines-title">消除行数</p>
+                        <p class="tetris-lines-num"><span id="tetris-lines">0</span></p>
+                    </div>
+
+                    <div class="tetris-lines">
+                        <p class="tetris-lines-title">目标</p>
+                        <p class="tetris-lines-num">100</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="tetris-controls">← → 移动 | ↑ 旋转 | ↓ 加速下落</p>
+
+            <div class="tetris-buttons">
+                <button class="tetris-btn" id="btn-left">← 左移</button>
+                <button class="tetris-btn" id="btn-rotate">↑ 旋转</button>
+                <button class="tetris-btn" id="btn-down">↓ 加速</button>
+                <button class="tetris-btn" id="btn-drop">一落</button>
+            </div>
+        </div>
+
+        <div class="poem-display" id="poem-display">
+            <p id="poem-text"></p>
+            <p class="poem-author" id="poem-author"></p>
+        </div>
+    </div>
+
+    <div class="page mother-page" id="mother-page">
+        <div class="page-bg-texts">
+            <span class="bg-text-static">母亲节</span>
+            <span class="bg-text-static">安康</span>
+            <span class="bg-text-static">爱你</span>
+            <span class="bg-text-static">年轻</span>
+        </div>
+
+        <div class="mother-container">
+            <div class="mother-header">
+                <h1 class="mother-title">母亲节快乐</h1>
+                <p class="mother-subtitle">今天只想对你说</p>
+            </div>
+
+            <div class="mother-section" id="mother-section-1">
+                <h3 class="section-title">致最爱美的你</h3>
+                <p class="section-text">
+                    听说你最近在减肥<br>
+                    丝之歌还卡在深巢<br>
+                    瓜子嗑了一整晚<br>
+                    掼蛋打了一下午<br><br>
+                    但在我眼里<br>
+                    你永远是最美最年轻的妈妈
+                </p>
+            </div>
+
+            <div class="mother-section" id="mother-section-2">
+                <h3 class="section-title">致最爱家的你</h3>
+                <p class="section-text">
+                    每天早起做早饭<br>
+                    把家收拾得干干净净<br>
+                    勤劳得像个不停转的陀螺<br><br>
+                    但今天<br>
+                    让自己歇一歇吧
+                </p>
+            </div>
+
+            <div class="mother-section" id="mother-section-3">
+                <h3 class="section-title">许下你的心愿</h3>
+                <p class="section-text">今天，你不是妈妈，你是你自己。<br>你最想做什么？</p>
+
+                <div class="mother-cards" id="wish-cards">
+                    <div class="mother-card" data-value="sleep">
+                        <p class="card-text">睡到自然醒</p>
+                    </div>
+                    <div class="mother-card" data-value="travel">
+                        <p class="card-text">去想去的地方旅行</p>
+                    </div>
+                    <div class="mother-card" data-value="eat">
+                        <p class="card-text">吃一顿想吃的大餐</p>
+                    </div>
+                    <div class="mother-card" data-value="game">
+                        <p class="card-text">痛快打一天游戏</p>
+                    </div>
+                    <div class="mother-card" data-value="friend">
+                        <p class="card-text">和闺蜜聚会聊天</p>
+                    </div>
+                    <div class="mother-card" data-value="alone">
+                        <p class="card-text">一个人安静发呆</p>
+                    </div>
+                </div>
+
+                <div class="wish-input-container">
+                    <textarea class="wish-input" id="wish-input" placeholder="或者，写下你自己的心愿……"></textarea>
+                </div>
+
+                <button class="btn" id="submit-btn">生成我的档案卡</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page profile-page" id="profile-page">
+        <div class="page-bg-texts">
+            <span class="bg-text-static">完美</span>
+            <span class="bg-text-static">档案</span>
+            <span class="bg-text-static">珍藏</span>
+            <span class="bg-text-static">独一无二</span>
+        </div>
+
+        <div class="profile-container">
+            <div class="profile-card" id="profile-card">
+            </div>
+        </div>
+    </div>
+
+    <input type="text" class="hidden-input" id="test-answers">
+
+    <script>
+        const questions = [
+            {
+                question: "如果你突然获得一项超能力，你最想要？",
+                options: [
+                    "隐身术，想去哪就去哪",
+                    "瞬间移动，省得赶路了",
+                    "读心术，知道别人在想啥",
+                    "永远不胖，吃嘛嘛香"
+                ]
+            },
+            {
+                question: "你今天最想喝什么？",
+                options: [
+                    "白开水，最健康",
+                    "茶，闲下来泡杯茶很舒服",
+                    "咖啡，偶尔来一杯",
+                    "果汁，甜甜的好喝"
+                ]
+            },
+            {
+                question: "你今天最想去哪里？",
+                options: [
+                    "就在家里，宅着最舒服",
+                    "公园，晒晒太阳",
+                    "朋友家，打打掼蛋",
+                    "商场，买点好东西"
+                ]
+            },
+            {
+                question: "你今天的幸运色是什么？",
+                options: [
+                    "藕荷色，像晚霞一样温柔",
+                    "雾霾蓝，安静又高级",
+                    "香槟色，淡淡的优雅",
+                    "鼠尾草绿，清新又治愈"
+                ]
+            },
+            {
+                question: "你今天心情怎么样？",
+                options: [
+                    "挺好的，阳光不错",
+                    "还行吧，平平淡淡",
+                    "很开心，有人想着我",
+                    "美滋滋的，日子不赖"
+                ]
+            }
+        ];
+
+        const poems = [
+            { text: "慈母手中线，游子身上衣", author: "孟郊" },
+            { text: "临行密密缝，意恐迟迟归", author: "孟郊" },
+            { text: "谁言寸草心，报得三春晖", author: "孟郊" },
+            { text: "见面怜清瘦，呼儿问苦辛", author: "蒋士铨" },
+            { text: "低回愧人子，不敢叹风尘", author: "蒋士铨" },
+            { text: "霜殒芦花泪湿衣", author: "与恭" },
+            { text: "白头老母遮门啼，挽断衫袖留不止", author: "韩愈" },
+            { text: "母别子，子别母，白日无光哭声苦", author: "白居易" },
+            { text: "转尽缫丝来接理，一枝红烛夜徘徊", author: "杨慎" },
+            { text: "爱子心无尽，归家喜及辰", author: "蒋士铨" },
+            { text: "辛勤三十日，母瘦雏渐肥", author: "白居易" },
+            { text: "喃喃教言语，一一刷毛衣", author: "白居易" }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let wish = "";
+
+        function renderQuestion() {
+            const container = document.getElementById('question-container');
+            const q = questions[currentQuestion];
+            const progress = ((currentQuestion) / questions.length) * 100;
+
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            if (currentQuestion < questions.length) {
+                container.innerHTML = `
+                    <p class="question-number">第 ${currentQuestion + 1} / ${questions.length} 题</p>
+                    <p class="question-text">${q.question}</p>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <button class="option" onclick="selectOption(${i})">${opt}</button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <p class="question-number">最后一题</p>
+                    <p class="question-text">今天是你的节日，你有什么想说的吗？想对孩子说，或者对自己说，都可以写在这里。</p>
+                    <div class="textarea-container">
+                        <textarea class="textarea" id="final-textarea" placeholder="在这里写下你的心里话……"></textarea>
+                    </div>
+                    <button class="btn" onclick="submitTest()">提交</button>
+                `;
+            }
+        }
+
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length + 1) {
+                    renderQuestion();
+                }
+            }, 300);
+        }
+
+        function submitTest() {
+            const textarea = document.getElementById('final-textarea');
+            wish = textarea.value;
+            document.getElementById('test-answers').value = JSON.stringify(answers);
+            showResultPage();
+        }
+
+        function showResultPage() {
+            document.getElementById('test-page').classList.remove('active');
+            document.getElementById('result-page').classList.add('active');
+        }
+
+        document.getElementById('to-tetris-btn').addEventListener('click', () => {
+            document.getElementById('result-page').classList.remove('active');
+            document.getElementById('tetris-page').classList.add('active');
+            initTetris();
+        });
+
+        const canvas = document.getElementById('tetris-canvas');
+        const ctx = canvas.getContext('2d');
+        const nextCanvas = document.getElementById('next-canvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        const COLS = 10;
+        const ROWS = 20;
+        const BLOCK_SIZE = 30;
+
+        const SHAPES = [
+            [[1,1,1,1]],
+            [[1,1],[1,1]],
+            [[1,1,1],[0,1,0]],
+            [[1,1,1],[1,0,0]],
+            [[1,1,1],[0,0,1]],
+            [[0,1,1],[1,1,0]],
+            [[1,1,0],[0,1,1]]
+        ];
+
+        const COLORS = ['#E8C4C4', '#A8B5A0', '#D4A5A5', '#E8D5B5', '#B5C4A8', '#C4B5E8', '#E8B5C4'];
+
+        let board = [];
+        let currentPiece = null;
+        let nextPiece = null;
+        let score = 0;
+        let lines = 0;
+        let gameOver = false;
+        let gameStarted = false;
+        let lastPoemIndex = -1;
+
+        function createBoard() {
+            board = [];
+            for (let r = 0; r < ROWS; r++) {
+                board[r] = [];
+                for (let c = 0; c < COLS; c++) {
+                    board[r][c] = 0;
+                }
+            }
+        }
+
+        function randomPiece() {
+            const index = Math.floor(Math.random() * SHAPES.length);
+            return {
+                shape: SHAPES[index],
+                color: COLORS[index],
+                x: Math.floor((COLS - SHAPES[index][0].length) / 2),
+                y: 0
+            };
+        }
+
+        function drawBlock(ctx, x, y, color, size) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fillRect(x * size + 1, y * size + 1, size - 2, 3);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(x * size + 1, y * size + size - 4, size - 2, 3);
+        }
+
+        function drawBoard() {
+            ctx.fillStyle = '#2C3E50';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (board[r][c]) {
+                        drawBlock(ctx, c, r, board[r][c], BLOCK_SIZE);
+                    }
+                }
+            }
+
+            if (currentPiece && !gameOver) {
+                for (let r = 0; r < currentPiece.shape.length; r++) {
+                    for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                        if (currentPiece.shape[r][c]) {
+                            drawBlock(ctx, c + currentPiece.x, r + currentPiece.y, currentPiece.color, BLOCK_SIZE);
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawNext() {
+            nextCtx.fillStyle = 'rgba(255,255,255,0.1)';
+            nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+            if (nextPiece) {
+                const size = 25;
+                const offsetX = (nextCanvas.width - nextPiece.shape[0].length * size) / 2;
+                const offsetY = (nextCanvas.height - nextPiece.shape.length * size) / 2;
+
+                for (let r = 0; r < nextPiece.shape.length; r++) {
+                    for (let c = 0; c < nextPiece.shape[r].length; c++) {
+                        if (nextPiece.shape[r][c]) {
+                            nextCtx.fillStyle = nextPiece.color;
+                            nextCtx.fillRect(offsetX + c * size + 1, offsetY + r * size + 1, size - 2, size - 2);
+
+                            nextCtx.fillStyle = 'rgba(255,255,255,0.3)';
+                            nextCtx.fillRect(offsetX + c * size + 1, offsetY + r * size + 1, size - 2, 3);
+                        }
+                    }
+                }
+            }
+        }
+
+        function validMove(piece, newX, newY, newShape) {
+            const shape = newShape || piece.shape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const nx = c + newX;
+                        const ny = r + newY;
+                        if (nx < 0 || nx >= COLS || ny >= ROWS) {
+                            return false;
+                        }
+                        if (ny >= 0 && board[ny][nx]) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function rotate() {
+            const newShape = currentPiece.shape[0].map((_, i) =>
+                currentPiece.shape.map(row => row[i]).reverse()
+            );
+            if (validMove(currentPiece, currentPiece.x, currentPiece.y, newShape)) {
+                currentPiece.shape = newShape;
+            }
+        }
+
+        function lockPiece() {
+            for (let r = 0; r < currentPiece.shape.length; r++) {
+                for (let c = 0; c < currentPiece.shape[r].length; c++) {
+                    if (currentPiece.shape[r][c]) {
+                        const y = r + currentPiece.y;
+                        const x = c + currentPiece.x;
+                        if (y >= 0) {
+                            board[y][x] = currentPiece.color;
+                        }
+                    }
+                }
+            }
+
+            clearLines();
+            currentPiece = nextPiece;
+            nextPiece = randomPiece();
+
+            if (!validMove(currentPiece, currentPiece.x, currentPiece.y)) {
+                gameOver = true;
+            }
+        }
+
+        function clearLines() {
+            let cleared = 0;
+            for (let r = ROWS - 1; r >= 0; r--) {
+                if (board[r].every(cell => cell !== 0)) {
+                    board.splice(r, 1);
+                    board.unshift(Array(COLS).fill(0));
+                    cleared++;
+                    r++;
+                }
+            }
+
+            if (cleared > 0) {
+                const points = [0, 100, 300, 500, 800];
+                score += points[cleared] || 800;
+                lines += cleared;
+
+                document.getElementById('tetris-score').textContent = score;
+                document.getElementById('tetris-lines').textContent = lines;
+
+                showPoem();
+
+                if (score >= 100) {
+                    setTimeout(() => {
+                        document.getElementById('tetris-page').classList.remove('active');
+                        document.getElementById('mother-page').classList.add('active');
+                        showMotherContent();
+                    }, 1500);
+                }
+            }
+        }
+
+        function showPoem() {
+            let poemIndex;
+            do {
+                poemIndex = Math.floor(Math.random() * poems.length);
+            } while (poemIndex === lastPoemIndex && poems.length > 1);
+            lastPoemIndex = poemIndex;
+
+            const poem = poems[poemIndex];
+            document.getElementById('poem-text').textContent = poem.text;
+            document.getElementById('poem-author').textContent = '—— ' + poem.author;
+
+            const display = document.getElementById('poem-display');
+            display.classList.add('show');
+
+            setTimeout(() => {
+                display.classList.remove('show');
+            }, 2000);
+        }
+
+        function drop() {
+            if (gameOver || !gameStarted) return;
+
+            if (validMove(currentPiece, currentPiece.x, currentPiece.y + 1)) {
+                currentPiece.y++;
+            } else {
+                lockPiece();
+            }
+            drawBoard();
+        }
+
+        function instantDrop() {
+            if (gameOver || !gameStarted) return;
+            while (validMove(currentPiece, currentPiece.x, currentPiece.y + 1)) {
+                currentPiece.y++;
+            }
+            lockPiece();
+            drawBoard();
+        }
+
+        let dropInterval;
+
+        function initTetris() {
+            createBoard();
+            score = 0;
+            lines = 0;
+            gameOver = false;
+            gameStarted = true;
+            lastPoemIndex = -1;
+
+            document.getElementById('tetris-score').textContent = '0';
+            document.getElementById('tetris-lines').textContent = '0';
+
+            currentPiece = randomPiece();
+            nextPiece = randomPiece();
+
+            drawBoard();
+            drawNext();
+
+            document.addEventListener('keydown', handleKey);
+            document.addEventListener('keydown', preventScroll, { passive: false });
+
+            document.getElementById('btn-left').addEventListener('click', () => moveLeft());
+            document.getElementById('btn-rotate').addEventListener('click', () => rotatePiece());
+            document.getElementById('btn-down').addEventListener('click', () => moveDown());
+            document.getElementById('btn-drop').addEventListener('click', () => instantDrop());
+
+            if (dropInterval) clearInterval(dropInterval);
+            dropInterval = setInterval(drop, 500);
+        }
+
+        function preventScroll(e) {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+        }
+
+        function moveLeft() {
+            if (gameOver || !gameStarted) return;
+            if (validMove(currentPiece, currentPiece.x - 1, currentPiece.y)) {
+                currentPiece.x--;
+                drawBoard();
+            }
+        }
+
+        function moveDown() {
+            if (gameOver || !gameStarted) return;
+            if (validMove(currentPiece, currentPiece.x, currentPiece.y + 1)) {
+                currentPiece.y++;
+                drawBoard();
+            }
+        }
+
+        function rotatePiece() {
+            if (gameOver || !gameStarted) return;
+            rotate();
+            drawBoard();
+        }
+
+        function handleKey(e) {
+            if (gameOver) return;
+
+            switch(e.keyCode) {
+                case 37:
+                    if (validMove(currentPiece, currentPiece.x - 1, currentPiece.y)) {
+                        currentPiece.x--;
+                        drawBoard();
+                    }
+                    break;
+                case 39:
+                    if (validMove(currentPiece, currentPiece.x + 1, currentPiece.y)) {
+                        currentPiece.x++;
+                        drawBoard();
+                    }
+                    break;
+                case 40:
+                    if (validMove(currentPiece, currentPiece.x, currentPiece.y + 1)) {
+                        currentPiece.y++;
+                        drawBoard();
+                    }
+                    break;
+                case 38:
+                case 32:
+                    rotate();
+                    drawBoard();
+                    break;
+            }
+        }
+
+        function showMotherContent() {
+            setTimeout(() => {
+                document.getElementById('mother-section-1').classList.add('visible');
+            }, 500);
+            setTimeout(() => {
+                document.getElementById('mother-section-2').classList.add('visible');
+            }, 1500);
+            setTimeout(() => {
+                document.getElementById('mother-section-3').classList.add('visible');
+            }, 2500);
+        }
+
+        document.querySelectorAll('.mother-card').forEach(card => {
+            card.addEventListener('click', () => {
+                card.classList.toggle('selected');
+            });
+        });
+
+        document.getElementById('submit-btn').addEventListener('click', generateProfile);
+
+        function generateProfile() {
+            const selectedWishes = Array.from(document.querySelectorAll('.mother-card.selected'))
+                .map(card => card.querySelector('.card-text').textContent);
+            const customWish = document.getElementById('wish-input').value;
+
+            const answerTexts = [];
+            questions.forEach((q, i) => {
+                if (answers[i] !== undefined) {
+                    answerTexts.push({
+                        question: q.question,
+                        answer: q.options[answers[i]]
+                    });
+                }
+            });
+
+            const allWishes = [...selectedWishes];
+            if (customWish.trim()) {
+                allWishes.push(customWish);
+            }
+
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+
+            const profileCard = document.getElementById('profile-card');
+            profileCard.innerHTML = `
+                <div class="profile-header">
+                    <div class="profile-badge">妈</div>
+                    <h2 class="profile-title">专属妈妈档案</h2>
+                    <p class="profile-subtitle">${dateStr}</p>
+                </div>
+
+                <div class="profile-answers">
+                    ${answerTexts.map(item => `
+                        <div class="profile-item">
+                            <p class="profile-question">${item.question}</p>
+                            <p class="profile-answer">${item.answer}</p>
+                        </div>
+                    `).join('')}
+                </div>
+
+                ${allWishes.length > 0 ? `
+                    <div class="profile-wish">
+                        <p class="profile-wish-title">今日心愿</p>
+                        <p class="profile-wish-text">${allWishes.join('；')}${customWish && selectedWishes.length > 0 ? '' : ''}</p>
+                    </div>
+                ` : ''}
+
+                <div class="profile-footer">
+                    <p class="profile-date">愿你每一天都开心</p>
+                </div>
+            `;
+
+            document.getElementById('mother-page').classList.remove('active');
+            document.getElementById('profile-page').classList.add('active');
+        }
+
+        renderQuestion();
+
+        document.getElementById('start-test-btn').addEventListener('click', () => {
+            document.getElementById('cover-page').classList.remove('active');
+            document.getElementById('test-page').classList.add('active');
+        });
+    </script>
+</body>
+</html>
